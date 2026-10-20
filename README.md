@@ -27,6 +27,19 @@ so that you are able to run `php-devbox` from anywhere.
 
 That's it! You are done and can now enjoy running PHP 8.5 in a container.
 
+## Updating PHP
+
+The image uses Ubuntu 24.04 and PHP packages from Ondřej Surý's `ppa:ondrej/php`.
+PHP and its extensions stay on the 8.5 release series and use the latest available
+patch version when installed, rather than being pinned to 8.5.11.
+
+To fetch the current base image and install fresh packages, run the following
+from the php-devbox directory (replace `podman` with `docker` if needed):
+
+```bash
+podman build --pull --no-cache -t php-devbox:latest -f container/Containerfile .
+```
+
 ## Working inside the container
 
 In the shell, change to your project directory (the directory that contains the PHP code you want to work on). 

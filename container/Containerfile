@@ -1,4 +1,4 @@
-FROM ubuntu:26.04
+FROM ubuntu:24.04
 LABEL maintainer="Stefan Priebsch <stefan@priebsch.de>"
 
 RUN apt-get update \
@@ -7,19 +7,19 @@ RUN apt-get update \
         ca-certificates \
         curl \
         git \
+   && add-apt-repository -y ppa:ondrej/php \
    && add-apt-repository -y universe \
    && apt-get update \
    && apt-get install -y --no-install-recommends \
-        php \
-        php-cli \
-        php-intl \
-        php-mbstring \
-        php-xml \
-        php-sqlite3 \
-        php-curl \
-        php-zip \
-        php-mysql \
-        php-xdebug \
+        php8.5-cli \
+        php8.5-intl \
+        php8.5-mbstring \
+        php8.5-xml \
+        php8.5-sqlite3 \
+        php8.5-curl \
+        php8.5-zip \
+        php8.5-mysql \
+        php8.5-xdebug \
     && curl -fsSL https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
     && curl -fsSL https://phar.io/releases/phive.phar -o /usr/local/bin/phive \
     && chmod +x /usr/local/bin/phive  \
