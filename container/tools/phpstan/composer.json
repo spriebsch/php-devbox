@@ -1,0 +1,6 @@
+{
+    "license": "BSD-3-Clause",
+    "require-dev": {
+        "phpstan/phpstan": "^2.4.0"
+    }
+}

@@ -1,0 +1,6 @@
+{
+    "license": "BSD-3-Clause",
+    "require-dev": {
+        "phpunit/phpunit": "^13.5.2"
+    }
+}

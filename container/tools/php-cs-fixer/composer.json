@@ -1,0 +1,6 @@
+{
+    "license": "BSD-3-Clause",
+    "require-dev": {
+        "php-cs-fixer/shim": "^3.95.33"
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "license": "BSD-3-Clause",
+    "config": {
+        "allow-plugins": {
+            "infection/extension-installer": true
+        }
+    },
+    "require-dev": {
+        "infection/infection": "^0.35.15"
+    }
+}

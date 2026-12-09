@@ -1,0 +1,6 @@
+{
+    "license": "BSD-3-Clause",
+    "require-dev": {
+        "phpbench/phpbench": "^1.7.1"
+    }
+}

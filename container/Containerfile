@@ -21,16 +21,23 @@ RUN apt-get update \
         php8.5-mysql \
         php8.5-xdebug \
     && curl -fsSL https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
-    && curl -fsSL https://phar.io/releases/phive.phar -o /usr/local/bin/phive \
-    && chmod +x /usr/local/bin/phive  \
-    && yes | phive install -g phpunit  \
-    && yes | phive install -g phpab  \
-    && yes | phive install -g phpstan  \
-    && yes | phive install -g infection  \
-    && yes | phive install -g php-cs-fixer \
-    && yes | phive install -g phpbench  \
     && apt-get clean  \
     && rm -rf /var/lib/apt/lists/*
+
+COPY container/tools/phpunit/composer.json container/tools/phpunit/composer.lock /opt/php-devbox/tools/phpunit/
+COPY container/tools/phpstan/composer.json container/tools/phpstan/composer.lock /opt/php-devbox/tools/phpstan/
+COPY container/tools/infection/composer.json container/tools/infection/composer.lock /opt/php-devbox/tools/infection/
+COPY container/tools/php-cs-fixer/composer.json container/tools/php-cs-fixer/composer.lock /opt/php-devbox/tools/php-cs-fixer/
+COPY container/tools/phpbench/composer.json container/tools/phpbench/composer.lock /opt/php-devbox/tools/phpbench/
+
+RUN set -eu; \
+    export COMPOSER_ALLOW_SUPERUSER=1; \
+    for tool in phpunit phpstan infection php-cs-fixer phpbench; do \
+        tool_dir="/opt/php-devbox/tools/$tool"; \
+        composer install --working-dir="$tool_dir" --no-interaction --prefer-dist; \
+        test -x "$tool_dir/vendor/bin/$tool"; \
+        ln -s "$tool_dir/vendor/bin/$tool" "/usr/local/bin/$tool"; \
+    done
 
 COPY container/php.ini /etc/php/8.5/cli
 COPY scripts/code-coverage /usr/local/bin

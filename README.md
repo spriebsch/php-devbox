@@ -78,6 +78,9 @@ php-devbox php src/example.php
 # Run Composer in your current project
 php-devbox composer install
 
+# Rebuild the autoloader for your project
+php-devbox composer dump-autoload
+
 # Run PHP inline
 php-devbox php -r 'echo "Hello from container!\n";'
 ```
@@ -95,9 +98,6 @@ composer install
 composer require package/name
 composer update
 
-# Run PHIVE (PHP Installation Verification Environment)
-phive
-
 # Run PHPStan
 phpstan
 
@@ -109,12 +109,14 @@ php-cs-fixer
 
 # Run PHPBench
 phpbench
+```
 
-# Run phpab (PHP Autoload Builder)
-phpab
+Each bundled tool has its own Composer project under `container/tools/` and is
+installed from its lock file. To update a tool, run the following from the
+php-devbox checkout and rebuild the image with `bin/build`.
 
-# Rebuild the autoloader
-update-autoloader
+```bash
+composer update --working-dir=container/tools/phpunit
 ```
 
 Remember that contents of the working directory `/workspace` inside the container are in fact located
