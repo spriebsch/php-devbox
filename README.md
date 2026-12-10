@@ -1,40 +1,37 @@
 # About php-devbox
 
-php-devbox is a containerized PHP 8.5 for coding exercises or local software development. 
-It comes preconfigured with all the tools you'll need.
-php-devbox is designed to run PHP at the command line, without a web server. 
+php-devbox provides a containerized PHP 8.5 command-line environment for coding
+exercises and local software development.
 The project is maintained by Stefan Priebsch <stefan@thephp.cc>.
 
-php-devbox works particularly well for code examples on https://the-fluent-developer.com 
+php-devbox works particularly well for code examples on https://the-fluent-developer.com
 and for coding exercises in Stefan's trainings at https://thephpcc.academy.
 
 ## Installation
 
-You will need either Podman or Docker installed.
+Install Podman or Docker. If both are available, php-devbox uses Podman.
 
-Download the latest release from https://github.com/spriebsch/php-devbox/releases and extract it.
-
-Change to the php-devbox directory.
-
-Run
+Clone the repository and run the installer from its root directory.
 
 ```bash
-sudo bin/install
+git clone https://github.com/spriebsch/php-devbox.git
+cd php-devbox
+bin/install
 ```
 
-to build the container image and set a symlink
-so that you are able to run `php-devbox` from anywhere.
-
-That's it! You are done and can now enjoy running PHP 8.5 in a container.
+The installer builds the image as your user, then uses `sudo` to create the
+`php-devbox` symlink and copy `show-coverage` into `/usr/local/bin`.
+Keep the checkout in place because the symlink points to `bin/php-devbox` there.
 
 ## Updating PHP
 
-The image uses Ubuntu 24.04 and PHP packages from Ondřej Surý's `ppa:ondrej/php`.
-PHP and its extensions stay on the 8.5 release series and use the latest available
-patch version when installed, rather than being pinned to 8.5.11.
+The image uses Ubuntu 24.04 and PHP 8.5 packages from Ondřej Surý's `ppa:ondrej/php`.
+PHP and its extensions use the versions available from the package repository
+when the package installation step runs.
 
 To fetch the current base image and install fresh packages, run the following
-from the php-devbox directory (replace `podman` with `docker` if needed):
+from the php-devbox directory with the same container engine and user account
+you use to run php-devbox. For Docker, replace `podman` with `docker`.
 
 ```bash
 podman build --pull --no-cache -t php-devbox:latest -f container/Containerfile .
@@ -52,8 +49,9 @@ So from your project directory, run the container with
 php-devbox
 ```
 
-This will start a container with the name `php-devbox`, mount your current directory into `/workspace`
-in the container and start a shell inside the container.
+This starts a shell in a container with the hostname `php-devbox`. Your project
+directory is mounted at `/workspace`, so changes there are saved on the host.
+The container is removed when the shell or command exits.
 
 You can now run PHP scripts with
 
@@ -63,7 +61,7 @@ php src/example.php
 
 ### Running commands inside the container
 
-You can execute any command directly inside the container by passing it to php-devbox. 
+You can execute any command directly inside the container by passing it to php-devbox.
 If no command is provided, an interactive shell is started.
 
 Examples:
@@ -111,17 +109,25 @@ php-cs-fixer
 phpbench
 ```
 
-Each bundled tool has its own Composer project under `container/tools/` and is
-installed from its lock file. To update a tool, run the following from the
-php-devbox checkout and rebuild the image with `bin/build`.
+PHPUnit, PHPStan, Infection, PHP-CS-Fixer, and PHPBench each have their own
+Composer project under `container/tools/` and are installed from their lock
+files. To update a tool, run Composer from the php-devbox checkout and rebuild
+the image.
 
 ```bash
 composer update --working-dir=container/tools/phpunit
+bin/build
 ```
 
-Remember that contents of the working directory `/workspace` inside the container are in fact located
-in the project directory on your host machine. Any changes you make to the files in the container
-will be permanent on your host machine, even after you stop the container.
+## Generating a coverage report
+
+From the root of a project with PHPUnit configured for coverage, run either
+`php-devbox code-coverage` or `php-devbox path-coverage`. Both commands enable
+Xdebug coverage and write an HTML report to `build/code-coverage/index.html`.
+`path-coverage` also collects branch and path coverage.
+
+To open the report in your browser, run `show-coverage` from the project root on
+the host. The helper uses `gio open`. You can also open the HTML file directly.
 
 ## Exiting the container
 
@@ -139,17 +145,14 @@ The `bin/install` and `bin/build` scripts must be run from the root of the `php-
 
 ### Docker permission issues
 
-If you are using Docker, you might need to run `php-devbox` with `sudo` if your user is not in the `docker` group.
-
-```bash
-sudo php-devbox
-```
+If Docker reports a permission error, check that `docker info` works under the
+account you use for `bin/install` and `php-devbox`.
 
 # Frequently Asked Questions
 
 ## Why is there no git configuration in the container?
 
-While `git` is installed, your local git setup usually requires SSH keys and your global git configuration. 
+While `git` is installed, your local git setup usually requires SSH keys and your global git configuration.
 The container does not have access to these files by default.
 
 You should therefore perform any git operations on the host itself.
